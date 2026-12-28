@@ -1,0 +1,13 @@
+/target/
+/dist/
+# The launch film and its source. The film is attached to the release.
+/launch/
+**/*.rs.bk
+*.pdb
+.env
+.env.*
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/
+/*.png

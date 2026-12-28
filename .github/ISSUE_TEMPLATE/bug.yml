@@ -1,0 +1,54 @@
+name: Something does not work
+description: Toca did the wrong thing, or nothing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Everybody can read this. Please leave out names, mails, passwords and other private things.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you said or did, what Toca did, and what you expected.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part is it?
+      options:
+        - Voice to text
+        - SQL in SQL apps
+        - Voice to action
+        - The window and the settings
+        - Installing or updating
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Which app was in front?
+      placeholder: Word, Chrome with Gmail, Azure Data Studio
+  - type: input
+    id: version
+    attributes:
+      label: Version of Toca
+      description: It is under About.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Version of Windows
+      description: Press Win+R and type winver.
+      placeholder: Windows 11, 25H2
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: The last lines of the log
+      description: Under About, Log, Open. Look through them before you post them.
+      render: text

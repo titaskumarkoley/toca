@@ -1,0 +1,24 @@
+[package]
+name = "toca-agent"
+description = "The Toca pilot: perceive, plan, act. No OS code and no UI code."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+toca-config.workspace = true
+toca-core.workspace = true
+toca-models.workspace = true
+toca-vision.workspace = true
+toca-safety.workspace = true
+toca-flightlog.workspace = true
+tokio = { workspace = true, features = ["time", "macros"] }
+tracing.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

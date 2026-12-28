@@ -1,0 +1,91 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+authors = ["Titas Kumar Koley <titaskrkoley@gmail.com>"]
+license = "MIT OR Apache-2.0"
+# Where the source is published. The update check, "Report it" and the links in About go there.
+repository = "https://github.com/titaskumarkoley/toca"
+publish = false
+
+[workspace.dependencies]
+toca-core = { path = "crates/toca-core" }
+toca-capture = { path = "crates/toca-capture" }
+toca-input = { path = "crates/toca-input" }
+toca-vision = { path = "crates/toca-vision" }
+toca-models = { path = "crates/toca-models" }
+toca-agent = { path = "crates/toca-agent" }
+toca-config = { path = "crates/toca-config" }
+toca-overlay = { path = "crates/toca-overlay" }
+toca-safety = { path = "crates/toca-safety" }
+toca-flightlog = { path = "crates/toca-flightlog" }
+toca-a11y = { path = "crates/toca-a11y" }
+toca-voice = { path = "crates/toca-voice" }
+
+anthropic = { version = "0.3.0", default-features = false, features = ["rustls", "http2"] }
+ab_glyph = "0.2.33"
+tiny-skia = { version = "0.12.0", default-features = false, features = ["std", "simd"] }
+egui = { version = "0.38.1", default-features = false }
+egui-winit = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard"] }
+raw-window-handle = "0.6.2"
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
+base64 = "0.23.1"
+fast_image_resize = "6.2.0"
+jpeg-encoder = { version = "0.7.1", features = ["simd"] }
+memmap2 = "0.9.12"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["rt", "macros", "time"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+windows = "0.101.0"
+winresource = { version = "0.1.34", default-features = false }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Network, JSON and UI plumbing waits for people and servers: small matters more than fast.
+[profile.release.package."*"]
+opt-level = "s"
+
+# What runs over every pixel, or over the 600 MB of the voice model, stays fast.
+[profile.release.package]
+ab_glyph = { opt-level = 3 }
+ab_glyph_rasterizer = { opt-level = 3 }
+epaint = { opt-level = 3 }
+fast_image_resize = { opt-level = 3 }
+jpeg-encoder = { opt-level = 3 }
+memchr = { opt-level = 3 }
+sha2 = { opt-level = 3 }
+tiny-skia = { opt-level = 3 }
+tiny-skia-path = { opt-level = 3 }
+
+# A debug build has to be quick enough to fly with. Full debug information for every library
+# would take tens of gigabytes.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev.package]
+toca-overlay = { opt-level = 2 }
+toca-vision = { opt-level = 2 }

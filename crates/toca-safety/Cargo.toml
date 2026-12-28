@@ -1,0 +1,17 @@
+[package]
+name = "toca-safety"
+description = "The Toca safety gate: risk classes, holds, and the Permit every action needs."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+toca-core.workspace = true
+toca-input.workspace = true
+
+[lints]
+workspace = true

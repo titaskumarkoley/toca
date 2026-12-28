@@ -1,0 +1,28 @@
+[package]
+name = "toca-voice"
+description = "Push-to-talk speech to text for Toca: microphone capture and NVIDIA Parakeet run locally through sherpa-onnx."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+toca-core.workspace = true
+toca-config.workspace = true
+cpal = { version = "0.18.2", optional = true }
+sha2 = "0.11"
+ureq = "3.1.4"
+sherpa-onnx = { version = "2.0.4", optional = true, default-features = false, features = ["shared"] }
+serde_json.workspace = true
+tracing.workspace = true
+
+[features]
+# The microphone, the speaker and the speech library, about 20 MB of the program. Without it
+# the crate only downloads the voice models and says whether they are there.
+engine = ["dep:cpal", "dep:sherpa-onnx"]
+
+[lints]
+workspace = true

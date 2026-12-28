@@ -1,0 +1,45 @@
+name: release
+
+# A tag such as v1.0.0 builds the installer and puts it in a draft release. A person tries it
+# and publishes the draft. Toca's update check looks at published releases only.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  # For the signed record of what was built from which source.
+  id-token: write
+  attestations: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup show active-toolchain
+      - name: The tag is the version
+        shell: pwsh
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
+            Where-Object name -EQ 'toca' | Select-Object -ExpandProperty version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) {
+            throw "the tag is $env:GITHUB_REF_NAME and Cargo.toml says $version"
+          }
+      - run: cargo install cargo-about --version 0.8.4 --locked
+      - run: cargo run --release --locked -p toca-setup --bin pack
+        env:
+          # A command that signs the file it is given last. Unset, the files stay unsigned.
+          TOCA_SIGN: ${{ secrets.TOCA_SIGN }}
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/toca-setup.exe
+      - name: Draft the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME --draft --generate-notes --title "Toca $($env:GITHUB_REF_NAME.TrimStart('v'))" dist/toca-setup.exe

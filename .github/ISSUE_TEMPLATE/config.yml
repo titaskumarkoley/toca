@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A weak spot in security
+    url: https://github.com/titaskumarkoley/toca/security/advisories/new
+    about: Please tell it in private, not in an issue.

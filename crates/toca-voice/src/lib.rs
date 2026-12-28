@@ -1,0 +1,42 @@
+//! Push-to-talk speech to text for Toca.
+//!
+//! Everything runs on this machine: the microphone is read with `cpal`, and NVIDIA
+//! Parakeet TDT 0.6B v3 (25 European languages, Polish included) turns the audio into text
+//! through `sherpa-onnx` on the CPU. No audio leaves the computer.
+//!
+//! The model (672 MB) is not shipped with Toca. [`model::install`] downloads it,
+//! but only when the user asks for it.
+
+#[cfg(feature = "engine")]
+mod bands;
+#[cfg(feature = "engine")]
+pub mod capture;
+pub mod endpoint;
+pub mod model;
+#[cfg(feature = "engine")]
+mod resample;
+#[cfg(feature = "engine")]
+pub mod stt;
+
+#[cfg(feature = "engine")]
+pub use capture::{Recorder, Recording, loudness, microphones, prepare};
+#[cfg(feature = "engine")]
+pub use stt::{Parakeet, Transcript};
+
+/// What went wrong, in words fit to show the user.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VoiceError(pub String);
+
+impl std::fmt::Display for VoiceError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for VoiceError {}
+
+pub type Result<T> = std::result::Result<T, VoiceError>;
+
+pub(crate) fn err(s: impl Into<String>) -> VoiceError {
+    VoiceError(s.into())
+}
