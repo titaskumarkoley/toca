@@ -18,13 +18,9 @@ use windows::Win32::System::LibraryLoader::{
 };
 use windows::core::HSTRING;
 
-fn run(c: &mut Command) -> Vec<u8> {
-    let out = c
-        .stderr(std::process::Stdio::inherit())
-        .output()
-        .unwrap_or_else(|e| panic!("{c:?}: {e}"));
-    assert!(out.status.success(), "{c:?} failed");
-    out.stdout
+fn run(c: &mut Command) {
+    let end = c.status().unwrap_or_else(|e| panic!("{c:?}: {e}"));
+    assert!(end.success(), "{c:?} failed");
 }
 
 fn sign(file: &Path) {
@@ -49,8 +45,9 @@ fn main() {
         c.current_dir(&root);
         c
     };
-    // First, because it needs a tool of its own, and the build takes minutes.
-    let licences = run(cargo().args([
+    // First, because it needs a tool of its own, and the build takes minutes. Into a file,
+    // because that tool refuses to print when PowerShell started it.
+    run(cargo().args([
         "about",
         "generate",
         "--locked",
@@ -58,6 +55,8 @@ fn main() {
         "packaging/about.toml",
         "-m",
         "apps/toca/Cargo.toml",
+        "-o",
+        "target/Licences.html",
         "packaging/about.hbs",
     ]));
 
@@ -85,7 +84,7 @@ fn main() {
         .iter()
         .map(|&name| {
             let bytes = match name {
-                "Licences.html" => licences.clone(),
+                "Licences.html" => read(&root.join("target").join(name)),
                 "uninstall.exe" => {
                     sign(&setup);
                     read(&setup)
