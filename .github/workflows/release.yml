@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup show active-toolchain
-      - name: The tag is the version
+      - name: The tag is the version, and CHANGELOG.md says what is new in it
         shell: pwsh
         run: |
           $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
@@ -30,6 +30,14 @@ jobs:
           if ("v$version" -ne $env:GITHUB_REF_NAME) {
             throw "the tag is $env:GITHUB_REF_NAME and Cargo.toml says $version"
           }
+          # Each point on one line: a release page shows every line break.
+          $news = (Get-Content CHANGELOG.md -Raw) -replace '\r?\n {2,}', ' '
+          if ($news -notmatch "(?ms)^## $([regex]::Escape($version))\s+(.+?)\s*(?=^## |\z)") {
+            throw "CHANGELOG.md does not say what is new in $version"
+          }
+          $help = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY#install"
+          "Download ``toca-setup.exe`` below and open it. Windows does not know the program yet: " +
+            "[what to do then]($help).`n`n$($Matches[1])" | Set-Content notes.md
       - run: cargo install cargo-about --version 0.8.4 --locked
       - run: cargo run --release --locked -p toca-setup --bin pack
         env:
@@ -42,4 +50,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME --draft --generate-notes --title "Toca $($env:GITHUB_REF_NAME.TrimStart('v'))" dist/toca-setup.exe
+        run: gh release create $env:GITHUB_REF_NAME --draft --notes-file notes.md --title "Toca $($env:GITHUB_REF_NAME.TrimStart('v'))" dist/toca-setup.exe
